@@ -11,5 +11,11 @@ wheels/
 
 # Misc
 .env
-data/
-vector_store/
+
+# raw data folder to store documents
+data/*
+!data/.gitkeep
+
+# vector store folder
+vector_store/*
+!vector_store/.gitkeep

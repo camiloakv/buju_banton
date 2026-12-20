@@ -1,10 +1,12 @@
-# Buju Banton - Production RAG system
+# RAG pipeline from scratch
 
+<!--
 <p align="right"><i>
 Raggamuffin music (or simply ragga) is a subgenre of dancehall and reggae music. The instrumentals primarily consist of electronic music with heavy use of sampling.<br>
 <br>
 en.wikipedia.org/wiki/Ragga
 </i></p>
+-->
 
 <p>
 <img src="https://img.shields.io/badge/LangChain-ffffff?style=flat&logo=langchain&logoColor=1b3b3a" />
@@ -13,23 +15,44 @@ en.wikipedia.org/wiki/Ragga
 <img src="https://img.shields.io/badge/FastAPI-404D59?style=flat&logo=fastapi" />
 </p>
 
-<!--
-<img src="https://img.shields.io/badge/docker-404D59?style=flat&logo=docker" />
--->
+A FastAPI service that ingests documents, chunks and embeds them, answers questions with citations, and logs eval metrics to MLflow.
 
-A FastAPI service that ingests documents, chunks & embeds them, answers questions with citations, logs eval metrics to MLflow, and runs in Docker.
 
-## Data sources:
-- [arXiv](https://www.arxiv.org)
+## Installation
 
-## Steps:
-- [x] Ingestion and query with manual run:
+Clone the repository, run `uv sync`, and add your PDF documents to the `data/` folder.
+
+By default this repo uses `llama3.1`. If you want to use a local model follow the steps to download it first:
+
+- Install Ollama:
+  - macOS / Linux: `curl -fsSL https://ollama.com/install.sh | sh`
+  - Windows: `irm https://ollama.com/install.ps1 | iex`
+
+- Download a model, examples:
+  ```bash
+  ollama pull llama3.1
+  ollama pull llama3.2
+  ollama pull mistral
+  ollama pull mistral-nemo
+  ollama pull gemma2
+  ollama pull phi3
+  ollama pull qwen2.5
+  ```
+
+- Check downloaded models with `ollama list`
+
+
+## Usage
+
+A frontend is under development. You can test the service via an API query. There are three stages:
+
+- Ingestion and query with manual run:
   - Data Ingestion: `python ingest.py`
-  - Query (hardcoded question): `python run.py`
-- [x] Evaluation through RAGAs and MLflow:
+  - Query (optional, hardcoded question): `python run.py`
+- Evaluation through RAGAs and MLflow:
   - Run evaluation: `python evaluate.py`
   - Follow results in MLflow: `mlflow ui`
-- [x] Serving with FastAPI:
+- Serving with FastAPI:
   - Start the API: `uvicorn api.app:app --reload --port 8000`
   - Test batch endpoint:
     ```
@@ -42,5 +65,76 @@ A FastAPI service that ingests documents, chunks & embeds them, answers question
     curl -N "http://localhost:8000/query/stream?question=What+is+encoder-decoder+attention"
     ```
 
-- [ ] Containerization with Docker
-- [ ] ...
+
+## Evaluation
+
+- Faithfulness
+- Answer relevancy
+- Context precision
+- Context recall
+
+
+## Project structure
+
+```
+├───api/
+│   ├───routers/
+│   │   ├───health.py
+│   │   └───query.py
+│   ├───app.py
+│   ├───dependencies.py
+│   └───schemas.py
+├───data/
+├───eval/
+│   ├───dataset.py
+│   ├───evaluator.py
+│   ├───evaluator_concurrent.py
+│   └───tracker.py
+├───ingestion/
+│   ├───chunker.py
+│   ├───embedder.py
+│   └───vector_store.py
+├───query/
+│   ├───generator.py
+│   ├───generator_anthropic.py
+│   ├───generator_factory.py
+│   ├───generator_ollama.py
+│   ├───pipeline.py
+│   ├───prompt_builder.py
+│   └───retriever.py
+├───vector_store/
+├───config.py
+├───evaluate.py
+├───ingest.py
+├───mlflow.db
+├───run.py
+├───test_chunker.py
+└───test_retrieval.py
+```
+
+
+## Roadmap
+
+- Support for other document formats.
+- Containerization with Docker.
+- UI: document loading and chatbot.
+
+<!--
+- Containerizing with Docker
+- Async retrieval pipelines with Airflow
+- Monitoring retrieval quality over time → MLflow
+- Advanced: re-ranking, caching, streaming responses
+-->
+
+## Tech stack
+
+- Langchain community: `Ollama`, `HuggingFaceEmbeddings`.
+- Anthropic SDK (optional).
+- FAISS.
+- MLflow + RAGAs.
+- FastAPI.
+
+<!--
+- uvicorn sse-starlette
+- pdfplumber
+-->

@@ -1,4 +1,5 @@
-# Python-generated files
+# --- Python ---
+.venv
 __pycache__/
 *.py[oc]
 build/
@@ -6,16 +7,16 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
-.venv
-
-# Misc
+# --- Secrets ---
 .env
 
-# raw data folder to store documents
+# --- Raw data folder to store documents ---
 data/*
 !data/.gitkeep
 
-# vector store folder
+# --- Vector store folder ---
 vector_store/*
 !vector_store/.gitkeep
+
+# --- Miscelaneous ---
+playground.ipynb

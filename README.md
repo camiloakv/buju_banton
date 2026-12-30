@@ -18,6 +18,55 @@ en.wikipedia.org/wiki/Ragga
 A FastAPI service that ingests documents, chunks and embeds them, answers questions with citations, and logs eval metrics to MLflow.
 
 
+## Architecture
+
+The following is the marco architecture. For class and sequence diagrams, see the [System Architecture Documentation](docs/architecture.md).
+
+
+<!--C4 Component Diagram (Macro Architecture)-->
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#eef2ff"
+    primaryTextColor: "#1e293b"
+    primaryBorderColor: "#6366f1"
+    lineColor: "#64748b"
+    secondaryColor: "#f8fafc"
+    tertiaryColor: "#f1f5f9"
+    fontFamily: "ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+  flowchart:
+    curve: basis
+    nodeSpacing: 45
+    rankSpacing: 55
+---
+flowchart TB
+    User([API Client])
+    Docs[(PDF Documents<br/>data/)]
+
+    subgraph App["RAG Service"]
+        API["Web API Layer<br/>(api/app.py, routers/)"]
+        Ingest["Ingestion Pipeline<br/>(ingest.py, ingestion/)"]
+        Query["Query Engine<br/>(query/pipeline.py)"]
+        Eval["Evaluation Suite<br/>(evaluate.py, eval/)"]
+    end
+
+    FAISS[("FAISS Vector Store<br/>(vector_store/)")]
+    MLflow[("MLflow Tracking<br/>(mlflow.db)")]
+    Ollama["Local Ollama Server<br/>(http://localhost:11434)"]
+
+    Docs --> Ingest
+    Ingest --> FAISS
+    User -->|POST /query & GET /query/stream| API
+    API --> Query
+    Query --> FAISS
+    Query --> Ollama
+    Eval --> Query
+    Eval --> MLflow
+```
+
 ## Installation
 
 Clone the repository, run `uv sync`, and add your PDF documents to the `data/` folder.
@@ -129,12 +178,12 @@ A frontend is under development. You can test the service via an API query. Ther
 ## Tech stack
 
 - Langchain community: `Ollama`, `HuggingFaceEmbeddings`.
-- Anthropic SDK (optional).
 - FAISS.
 - MLflow + RAGAs.
 - FastAPI.
 
 <!--
+- Anthropic SDK (optional).
 - uvicorn sse-starlette
 - pdfplumber
 -->

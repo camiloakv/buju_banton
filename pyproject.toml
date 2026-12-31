@@ -1,7 +1,7 @@
 [project]
 name = "buju-banton"
 version = "0.1.0"
-description = "Add your description here"
+description = "RAG service"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -21,3 +21,14 @@ dependencies = [
     "sse-starlette>=3.3.4",
     "uvicorn>=0.44.0",
 ]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-mock", "ruff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"

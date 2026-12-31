@@ -19,4 +19,6 @@ vector_store/*
 !vector_store/.gitkeep
 
 # --- Miscelaneous ---
-playground.ipynb
+mlflow.db
+*.ipynb
+*.ipynb_checkpoints
